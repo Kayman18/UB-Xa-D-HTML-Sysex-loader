@@ -4,6 +4,8 @@ A front-panel editor and patch librarian for the **Behringer UB-Xa D** desktop s
 
 ![Front panel](docs/panel.png)
 
+![Patch panel](docs/patches.png)
+
 ## What it does
 
 **Front panel**
