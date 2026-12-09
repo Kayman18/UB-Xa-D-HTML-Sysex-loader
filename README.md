@@ -1,6 +1,10 @@
 # UB-Xa D HTML SysEx Loader & Editor
 
+I got very frustrated with the current ways to send sysex patches to my  UB-Xa-D and the tools being windows only. Created with Claude AI, you can preview sounds, send and receive sysex banks to and from your UB-Xa-D, even on linux.
+
 A front-panel editor and patch librarian for the **Behringer UB-Xa D** desktop synthesizer that runs in your web browser. It talks to the synth over USB MIDI — no drivers, no install: open one HTML file in Chrome or Edge and play.
+
+
 
 ![Front panel](docs/panel.png)
 
