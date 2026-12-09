@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UB-Xa D Editor</title>
+    <meta name="description" content="Front-panel editor for the UB-Xa D desktop synthesizer over USB MIDI." />
+  </head>
+  <body data-layer="upper">
+    <div id="stage" class="stage">
+      <main class="synth" aria-label="Synth front panel">
+        <div class="synth-top">
+          <span class="model" aria-hidden="true">UB-Xa D</span>
+          <h1 class="visually-hidden">UB-Xa D Editor</h1>
+          <div class="top-right">
+            <span id="status" class="status off">Offline</span>
+            <button class="pill small" type="button" data-open="dlg-patches">Patches</button>
+            <button class="pill small" type="button" data-open="dlg-usb">USB / MIDI</button>
+          </div>
+        </div>
+
+        <div id="panel" class="panel-grid"></div>
+
+        <section class="bottom-row" aria-label="Arpeggiator, sequencer and programmer">
+          <div class="grp grp-arp">
+            <div class="band">
+              <div class="band-cells">
+                <div data-cell="arpOn"></div>
+                <div data-cell="arpHold"></div>
+              </div>
+              <div class="band-note"><span>Arpeggiator</span></div>
+            </div>
+          </div>
+
+          <div class="grp grp-seq">
+            <div class="band">
+              <div class="band-cells">
+                <div class="cell has-shift-label">
+                  <div class="faces"><button id="btn-shift" class="cap-btn" type="button" aria-pressed="false" aria-label="Shift" title="Shows each control's second function (or hold the Shift key)"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">Shift</div><div class="shift-lbl"></div>
+                </div>
+                <div data-cell="@seq-play" data-label="Play"></div>
+                <div data-cell="@seq-stop" data-label="Stop"></div>
+                <div class="cell has-shift-label">
+                  <div class="faces"><button id="btn-undo" class="cap-btn" type="button" aria-label="Undo (with Shift: redo)" title="Undo (Ctrl+Z). With Shift: redo"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">Undo</div><div class="shift-lbl">Redo</div>
+                </div>
+                <div class="cell has-shift-label">
+                  <div class="faces"><button id="btn-random" class="cap-btn" type="button" aria-label="Random sound (with Shift: initial sound)" title="Random sound. With Shift: back to a basic sound"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">Random</div><div class="shift-lbl">Initial</div>
+                </div>
+                <div class="cell">
+                  <div class="faces"><button id="btn-compare" class="cap-btn" type="button" aria-pressed="false" aria-label="Compare with the stored patch" title="Hear the stored patch; press again to get your edits back"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">Compare</div><div class="shift-lbl"></div>
+                </div>
+                <div class="cell">
+                  <div class="faces"><button id="btn-send-all" class="cap-btn" type="button" aria-label="Send every setting to the synth" title="Send every setting to the synth"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">Send All</div><div class="shift-lbl"></div>
+                </div>
+                <div class="cell has-shift-label">
+                  <div class="faces"><button id="btn-library" class="cap-btn" type="button" aria-label="Write the current sound into the selected slot (with Shift: Sounds)" title="Write the current sound into the selected patch slot. With Shift: your saved Sounds"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">Write</div><div class="shift-lbl">Sounds</div>
+                </div>
+              </div>
+              <div class="band-note"><span>Sequencer · Editor</span></div>
+            </div>
+          </div>
+
+          <div class="grp grp-prog">
+            <div class="band">
+              <div class="band-cells">
+                <div class="lcd" id="lcd" role="button" tabindex="0" aria-live="polite" title="Click to browse patches and read their names from the synth">
+                  <div class="lcd-line" id="lcd-1">UB-Xa D Editor</div>
+                  <div class="lcd-line" id="lcd-2">Looking for USB</div>
+                </div>
+                <div class="cell">
+                  <div class="faces"><div id="sel-knob" class="knob" tabindex="0" role="slider" aria-label="Select patch" title="Turn to pick a patch; it loads when you let go"></div></div>
+                  <div class="lbl">Select</div><div class="shift-lbl"></div>
+                </div>
+                <div class="preset-pair cell has-shift-label">
+                  <div class="faces pair">
+                    <button id="btn-prog-dn" class="cap-btn noled" type="button" aria-label="Previous patch (with Shift: previous bank)"><span class="cap"></span></button>
+                    <button id="btn-prog-up" class="cap-btn noled" type="button" aria-label="Next patch (with Shift: next bank)"><span class="cap"></span></button>
+                  </div>
+                  <div class="lbl">− Preset / Value +</div><div class="shift-lbl">Bank / Page</div>
+                </div>
+              </div>
+              <div class="band-note"><span>Programmer</span></div>
+            </div>
+          </div>
+
+          <div class="grp grp-assign">
+            <div class="band">
+              <div class="band-cells">
+                <div class="cell has-shift-label">
+                  <div class="faces"><button class="cap-btn" type="button" data-open="dlg-usb" aria-label="USB and MIDI settings"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">1</div><div class="shift-lbl">USB/MIDI</div>
+                </div>
+                <div class="cell has-shift-label">
+                  <div class="faces"><button class="cap-btn" type="button" data-open="dlg-arp" aria-label="Arpeggiator, sequencer and tempo settings"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">2</div><div class="shift-lbl">Arp/Seq</div>
+                </div>
+                <div class="cell has-shift-label">
+                  <div class="faces"><button class="cap-btn" type="button" data-open="dlg-voice" aria-label="Voice settings"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">3</div><div class="shift-lbl">Voice</div>
+                </div>
+                <div class="cell has-shift-label">
+                  <div class="faces"><button class="cap-btn" type="button" data-open="dlg-mod" aria-label="Mod matrix"><span class="cap"><span class="led"></span></span></button></div>
+                  <div class="lbl">4</div><div class="shift-lbl">Mod</div>
+                </div>
+              </div>
+              <div class="band-note"><span>Settings</span></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <section class="keybed" aria-label="Play keyboard">
+        <div class="wheels">
+          <div class="wheel-box">
+            <div id="wheel-bend" class="wheel" role="slider" tabindex="0" aria-label="Pitch bend" aria-valuemin="0" aria-valuemax="127"><span class="wheel-thumb"></span><span class="wheel-mid"></span></div>
+            <span>Bend</span>
+          </div>
+          <div class="wheel-box">
+            <div id="wheel-mod" class="wheel" role="slider" tabindex="0" aria-label="Mod wheel" aria-valuemin="0" aria-valuemax="127"><span class="wheel-thumb"></span></div>
+            <span>Mod</span>
+          </div>
+        </div>
+        <div class="keys-col">
+          <div id="keys" class="keys"></div>
+          <div class="keys-foot">
+            <span>Keys A W S E D F T G Y H U J K · Z / X octave · <b id="oct-label">C4</b></span>
+            <label class="vel">Velocity <input id="inp-vel" type="range" min="1" max="127" value="100" /></label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="conn-help" class="conn-help" aria-live="polite" hidden>
+      <div class="conn-help-text">
+        <h2 id="conn-help-title">Not connected to the synth</h2>
+        <p id="conn-help-body"></p>
+        <ol id="conn-help-steps"></ol>
+      </div>
+      <div class="conn-help-actions">
+        <button id="help-copy" class="pill" type="button" hidden>Copy this page's address</button>
+        <button id="help-retry" class="pill primary" type="button">Try again</button>
+        <button id="help-close" class="pill" type="button" aria-label="Close">✕</button>
+      </div>
+    </section>
+
+    <div id="learn-banner" class="banner" hidden>
+      MIDI Learn is on: click a knob here, then turn the same knob on the synth.
+      <button id="btn-learn-off" class="pill small" type="button">Done</button>
+    </div>
+
+    <!-- 1 · USB / MIDI -->
+    <dialog id="dlg-usb" class="dlg dlg-panel" data-title="1 USB / MIDI">
+      <form method="dialog" class="dlg-inner">
+        <h2>1 · USB / MIDI</h2>
+        <div class="usb-grid">
+          <button id="btn-connect" class="pill primary" type="button">Connect USB MIDI</button>
+          <label class="field"><span>Send to</span><select id="sel-out"><option value="">— not connected —</option></select></label>
+          <label class="field"><span>Listen to</span><select id="sel-in"><option value="">— none —</option></select></label>
+          <label class="field small"><span>Upper ch</span><select id="sel-ch"></select></label>
+          <label class="field small"><span>Lower ch</span><select id="sel-ch-low"></select></label>
+        </div>
+        <div class="usb-grid">
+          <button id="btn-test" class="pill" type="button" title="Plays a short middle C on the synth">Test note</button>
+          <button id="btn-sync" class="pill" type="button" title="Makes the synth also send its button presses, Shift functions and patch changes to the editor">Two-way sync</button>
+          <button id="btn-learn" class="pill" type="button" aria-pressed="false" title="Copy a knob's CC number from the synth">MIDI Learn</button>
+          <button id="btn-map" class="pill" type="button">MIDI map</button>
+        </div>
+        <div class="usb-grid">
+          <label class="field small"><span>Bank</span>
+            <select id="inp-bank"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+          </label>
+          <label class="field small"><span>Patch</span><input id="inp-prog" type="number" min="1" max="128" value="1" /></label>
+          <button id="btn-prog-send" class="pill" type="button">Load patch</button>
+          <button id="btn-init" class="pill" type="button" title="Back to a basic sound">Initial sound</button>
+          <button id="btn-redo" class="pill" type="button" hidden>Redo</button>
+        </div>
+        <h3>Synth MIDI settings</h3>
+        <div class="usb-grid">
+          <button id="btn-match-ch" class="pill" type="button" title="Sets the synth's Channel In/Out Upper and Lower to the channels chosen above">Set synth to these channels</button>
+          <label class="field"><span>Arp / sequencer clock</span>
+            <select id="sel-sync"><option value="">— leave as is —</option><option value="0">Internal</option><option value="1">USB</option><option value="2">MIDI DIN</option></select>
+          </label>
+        </div>
+        <p class="note">
+          Loading patches needs the synth's <b>Program Change Rx</b>, which is off from the factory; the editor switches it on
+          (with USB CC/NRPN send and receive) the first time you load a patch. The synth doesn't report a patch's knob settings,
+          so after loading one the panel here keeps showing your last edits until you turn a knob.
+        </p>
+        <h3>MIDI monitor</h3>
+        <ol id="log" class="log"></ol>
+        <div class="dlg-actions"><button class="pill primary" value="close">Close</button></div>
+      </form>
+    </dialog>
+
+    <!-- 2 · Arpeggiator / sequencer / tempo -->
+    <dialog id="dlg-arp" class="dlg dlg-panel wide" data-title="2 Arp / Seq">
+      <form method="dialog" class="dlg-inner">
+        <section id="arp-strip" class="arp-strip" aria-label="Arpeggiator settings"></section>
+        <section id="seq-strip" class="arp-strip" aria-label="Sequencer and tempo"></section>
+        <div class="dlg-actions"><button class="pill primary" value="close">Close</button></div>
+      </form>
+    </dialog>
+
+    <!-- 3 · Voices -->
+    <dialog id="dlg-voice" class="dlg dlg-panel" data-title="3 Voice">
+      <form method="dialog" class="dlg-inner">
+        <section id="voices" class="voices-host" aria-label="Voices"></section>
+        <div class="dlg-actions"><button class="pill primary" value="close">Close</button></div>
+      </form>
+    </dialog>
+
+    <!-- 4 · Mod matrix -->
+    <dialog id="dlg-mod" class="dlg dlg-panel wide" data-title="4 Mod matrix">
+      <form method="dialog" class="dlg-inner">
+        <section id="matrix" class="matrix" aria-label="Mod matrix"></section>
+        <div class="dlg-actions"><button class="pill primary" value="close">Close</button></div>
+      </form>
+    </dialog>
+
+    <!-- Patch browser + reading names from the synth -->
+    <dialog id="dlg-patches" class="dlg dlg-panel wide" data-title="Patches">
+      <form method="dialog" class="dlg-inner">
+        <div class="pane-tabs" role="tablist" aria-label="Patches page">
+          <h2>Patches</h2>
+          <button type="button" class="pill pane-tab" data-pane="synth" role="tab" aria-selected="true">Synth banks</button>
+          <button type="button" class="pill pane-tab" data-pane="files" role="tab" aria-selected="false">Patch files (.syx)</button>
+          <button type="button" class="pill pane-tab" data-pane="tools" role="tab" aria-selected="false">Tools</button>
+          <button type="button" id="scan-stop" class="pill danger" hidden>Stop</button>
+        </div>
+
+        <!-- ===== Synth banks ===== -->
+        <section class="pane" data-pane="synth">
+        <div class="bank-tabs" role="tablist" aria-label="Bank">
+          <button type="button" class="pill bank-tab" data-bank="0" role="tab">A</button>
+          <button type="button" class="pill bank-tab" data-bank="1" role="tab">B</button>
+          <button type="button" class="pill bank-tab" data-bank="2" role="tab">C</button>
+          <button type="button" class="pill bank-tab" data-bank="3" role="tab">D</button>
+          <span id="bank-src" class="bank-src"></span>
+        </div>
+        <div id="patch-grid" class="patch-grid" role="list"></div>
+        <div id="read-box" class="read-box">
+          <div class="usb-grid">
+            <button type="button" id="scan-bank" class="pill primary">Read all names in <span id="read-bank-name">Bank A</span></button>
+            <button type="button" id="read-now" class="pill">Read current patch name</button>
+          </div>
+          <div class="usb-grid rename-row">
+            <label class="field"><span>Rename current patch</span><input id="rename-input" type="text" maxlength="16" placeholder="New name (16 letters)" /></label>
+            <button type="button" id="rename-send" class="pill">Rename on synth</button>
+          </div>
+          <span id="read-status" class="read-status"></span>
+
+          <div class="bank-xfer">
+            <b>Bank transfers (SysEx)</b>
+            <div class="usb-grid" style="margin-top:6px">
+              <span class="rx-label">Receive from synth:</span>
+              <button type="button" class="pill primary bank-rx" data-bank="0">Bank A</button>
+              <button type="button" class="pill primary bank-rx" data-bank="1">Bank B</button>
+              <button type="button" class="pill primary bank-rx" data-bank="2">Bank C</button>
+              <button type="button" class="pill primary bank-rx" data-bank="3">Bank D</button>
+              <button type="button" id="bank-receive" class="pill">All banks</button>
+            </div>
+            <div class="usb-grid" style="margin-top:6px">
+              <button type="button" id="dump-export" class="pill" disabled>Save <span class="xfer-bank">Bank A</span> as .syx</button>
+              <label class="pill file" title="Loads a saved backup into the editor's copy of this bank (doesn't send anything)">Open backup .syx<input id="dump-import" type="file" accept=".syx,application/octet-stream" hidden /></label>
+              <button type="button" id="dump-send" class="pill danger" disabled>Send to synth as <span class="xfer-bank">Bank A</span>…</button>
+            </div>
+            <div class="usb-grid send-one">
+              <span class="rx-label">One patch:</span>
+              <label class="field small"><span>From slot</span><input id="send-from" type="number" min="1" max="128" value="1" /></label>
+              <label class="field small"><span>To bank</span><select id="send-to-bank"><option value="">same</option><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+              <label class="field small"><span>To slot</span><input id="send-to" type="number" min="1" max="128" value="1" /></label>
+              <label class="field"><span>New name (optional)</span><input id="send-name" type="text" maxlength="16" placeholder="keep the name" /></label>
+              <button type="button" id="send-one" class="pill">Send &amp; check</button>
+              <button type="button" id="write-here" class="pill primary" title="Saves the sound the synth is playing now (with your edits) into the To slot">Write current sound to “To slot”</button>
+            </div>
+          </div>
+        </div>
+        </section>
+
+        <!-- ===== Patch files ===== -->
+        <section class="pane" data-pane="files" hidden>
+          <div class="bank-xfer first">
+            <div class="usb-grid" style="margin-top:6px">
+              <label class="pill file primary">Open .syx files<input id="lib-files" type="file" accept=".syx,application/octet-stream" multiple hidden /></label>
+              <label class="pill file">Open a folder<input id="lib-folder" type="file" webkitdirectory multiple hidden /></label>
+              <label class="field"><span>File</span><select id="lib-file-sel"><option value="">— none opened —</option></select></label>
+            </div>
+            <div id="file-grid" class="patch-grid file-grid" role="list"></div>
+            <div class="usb-grid" style="margin-top:6px">
+              <span id="file-pick" class="rx-label">Pick a patch in the list</span>
+              <button type="button" id="file-try" class="pill" disabled title="Plays the patch on the synth without storing it">Try it</button>
+              <label class="field small"><span>To bank</span><select id="file-to-bank"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+              <label class="field small"><span>To slot</span><input id="file-to-slot" type="number" min="1" max="128" value="1" /></label>
+              <button type="button" id="file-write" class="pill primary" disabled>Write to slot</button>
+              <button type="button" id="file-send-all" class="pill danger" disabled>Send whole file to bank…</button>
+            </div>
+            <p class="note">Files made for the UB-Xa keyboard work too (the editor converts them for the desktop). “Try it” plays a patch without storing it; “Write to slot” stores it and reads it back to check; “Send whole file” replaces all 128 patches of the chosen bank.</p>
+            <span id="file-status" class="read-status"></span>
+          </div>
+        </section>
+
+        <!-- ===== Tools ===== -->
+        <section class="pane" data-pane="tools" hidden>
+          <div class="bank-xfer first">
+            <b>Knobs follow loaded patches</b>
+            <p class="note" id="learn-status"></p>
+            <div class="usb-grid">
+              <button type="button" id="learn-layout" class="pill primary">Learn patch layout</button>
+              <button type="button" id="learn-stop" class="pill" hidden>Stop</button>
+              <button type="button" id="learn-forget" class="pill" hidden>Forget layout</button>
+            </div>
+            <p class="note">
+              One-time setup. Load any patch, then press this: the editor nudges each setting of that patch and reads it back to see where the synth keeps it,
+              then reloads the stored patch so nothing is changed. Afterwards every patch you load sets the knobs to its real settings.
+            </p>
+          </div>
+          <div class="bank-xfer">
+            <b>Saved names</b>
+            <div class="usb-grid" style="margin-top:6px">
+              <button type="button" id="names-export" class="pill">Save names to a file</button>
+              <label class="pill file">Load names from a file<input id="names-import" type="file" accept=".json,application/json" hidden /></label>
+            </div>
+            <p class="note">Names are kept in this browser. A new preview link counts as a new site, so keep a names file and load it there.</p>
+          </div>
+          <div class="bank-xfer">
+            <b>Connection details</b>
+            <ul id="read-diag" class="read-diag"></ul>
+            <div id="move-box" class="usb-grid" hidden>
+              <span>Was that a different bank? It was bank</span>
+              <button type="button" class="pill small move-bank" data-bank="0">A</button>
+              <button type="button" class="pill small move-bank" data-bank="1">B</button>
+              <button type="button" class="pill small move-bank" data-bank="2">C</button>
+              <button type="button" class="pill small move-bank" data-bank="3">D</button>
+            </div>
+            <button type="button" id="read-listen" class="pill" hidden>Listen</button>
+          </div>
+        </section>
+        <div class="dlg-actions"><button class="pill primary" value="close">Close</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-map" class="dlg">
+      <form method="dialog" class="dlg-inner">
+        <h2>MIDI map</h2>
+        <p class="note">
+          These come from the MIDI tables in the UB-Xa D user manual. Knobs use CC numbers, which you can change here
+          or copy from the synth with Learn. Switches and second functions use NRPN messages, which the synth fixes.
+        </p>
+        <div class="map-scroll"><table id="map-table"></table></div>
+        <div class="dlg-actions">
+          <button type="button" id="map-reset" class="pill">Reset to manual</button>
+          <button type="button" id="map-export" class="pill">Export map</button>
+          <label class="pill file">Import map<input id="map-import" type="file" accept=".json,application/json" hidden /></label>
+          <button class="pill primary" value="close">Close</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-lib" class="dlg" data-title="Write / Sounds">
+      <form method="dialog" class="dlg-inner">
+        <h2>Sounds</h2>
+        <div class="lib-save">
+          <input id="lib-name" type="text" maxlength="16" placeholder="Name (16 letters, optional)" />
+          <button type="button" id="lib-grab" class="pill primary" title="Saves an exact copy of every setting in the synth's current patch">Save synth's patch</button>
+          <button type="button" id="lib-save" class="pill" title="Saves the editor's knob settings">Save editor knobs</button>
+        </div>
+        <p class="note">“Save synth's patch” keeps an exact copy of the patch from the synth (marked “synth copy”); “Send to synth” puts it back into the synth's current patch — press Write on the synth to store it.</p>
+        <span id="lib-status" class="read-status"></span>
+        <ul id="lib-list" class="lib-list"></ul>
+        <div class="dlg-actions">
+          <button type="button" id="lib-export-syx" class="pill">Save synth copies as .syx</button>
+          <label class="pill file">Add .syx patches<input id="lib-import-syx" type="file" accept=".syx,application/octet-stream" multiple hidden /></label>
+          <button type="button" id="lib-export" class="pill">Export all</button>
+          <label class="pill file">Import<input id="lib-import" type="file" accept=".json,application/json" hidden /></label>
+          <button class="pill primary" value="close">Close</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script>
+      // If the editor's code didn't start (e.g. the unbuilt source file was opened), say so
+      // instead of leaving a blank white page.
+      var startErrors = [];
+      window.addEventListener('error', function (e) { startErrors.push(String(e.message || e.error || e)); });
+      window.addEventListener('unhandledrejection', function (e) { startErrors.push(String(e.reason)); });
+      setTimeout(function () {
+        if (document.querySelector('#panel .col')) return;
+        var why = startErrors.length
+          ? '<p>The editor hit an error while starting. Please send this to the builder:</p>' +
+            '<pre style="white-space:pre-wrap;background:#1b1b1b;padding:12px;border-radius:6px">' +
+            startErrors.join('\n').replace(/</g, '&lt;') + '</pre>'
+          : '<p>This looks like the editor’s source page rather than the finished one.</p>' +
+            '<p>Open <b>app/dist/index.html</b> from the project folder in Google Chrome or Microsoft Edge, ' +
+            'or use the preview link from Craft Anything.</p>';
+        document.body.innerHTML =
+          '<div style="font:16px/1.6 system-ui,sans-serif;background:#282828;color:#eee;min-height:100vh;margin:0;padding:40px">' +
+          '<h1 style="font-size:22px">The editor didn’t start</h1>' + why + '</div>';
+      }, 2500);
+    </script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
